@@ -1,13 +1,13 @@
-export function initializeSwipe(callback) {
+export function initializeSwipe(element, callback) {
   let startX = 0;
   let startY = 0;
 
-  document.addEventListener('touchstart', (event) => {
+  element.addEventListener('touchstart', (event) => {
     startX = event.touches[0].clientX;
     startY = event.touches[0].clientY;
   });
 
-  document.addEventListener('touchend', (event) => {
+  element.addEventListener('touchend', (event) => {
     const endX = event.changedTouches[0].clientX;
     const endY = event.changedTouches[0].clientY;
 
@@ -39,5 +39,12 @@ export function initializeSwipe(callback) {
         callback('up');
       }
     }
+  });
+
+  // Handle touchcancel (e.g., when user swipes off screen)
+  element.addEventListener('touchcancel', () => {
+    // Reset touch state
+    startX = 0;
+    startY = 0;
   });
 }

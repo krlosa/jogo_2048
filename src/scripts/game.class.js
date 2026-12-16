@@ -1,6 +1,9 @@
 "use strict";
 
-class Game {
+const GRID_SIZE = 4;
+const WIN_VALUE = 2048;
+
+export class Game {
   constructor(
     initialState = [
       [0, 0, 0, 0],
@@ -31,21 +34,55 @@ class Game {
       }
     }
 
-    return mergedLine.concat(Array(4 - mergedLine.length).fill(0));
+    return mergedLine.concat(Array(GRID_SIZE - mergedLine.length).fill(0));
+  }
+
+  // Transpose a matrix (rows become columns, columns become rows)
+  transpose(matrix) {
+    return matrix[0].map((_, colIndex) => matrix.map((row) => row[colIndex]));
+  }
+
+  move(direction) {
+    if (this.status !== "playing") {
+      return;
+    }
+
+    const vertical = direction === "up" || direction === "down";
+    const reverse = direction === "right" || direction === "down";
+    const lines = vertical ? this.transpose(this.state) : this.getState();
+
+    const next = lines.map((line) => {
+      if (!reverse) {
+        return this.mergeLine(line);
+      }
+      return this.mergeLine([...line].reverse()).reverse();
+    });
+
+    const changed = next.some((line, i) =>
+      line.some((v, j) => v !== lines[i][j])
+    );
+
+    if (!changed) {
+      return;
+    }
+
+    this.state = vertical ? this.transpose(next) : next;
+    this.spawnRandomTile();
+    this.updateStatus();
   }
 
   hasAvailableMoves() {
-    for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < 4; col++) {
+    for (let row = 0; row < GRID_SIZE; row++) {
+      for (let col = 0; col < GRID_SIZE; col++) {
         if (this.state[row][col] === 0) {
           return true;
         }
 
-        if (row < 3 && this.state[row][col] === this.state[row + 1][col]) {
+        if (row < GRID_SIZE - 1 && this.state[row][col] === this.state[row + 1][col]) {
           return true;
         }
 
-        if (col < 3 && this.state[row][col] === this.state[row][col + 1]) {
+        if (col < GRID_SIZE - 1 && this.state[row][col] === this.state[row][col + 1]) {
           return true;
         }
       }
@@ -55,7 +92,7 @@ class Game {
   }
 
   updateStatus() {
-    if (this.state.flat().includes(2048)) {
+    if (this.state.flat().includes(WIN_VALUE)) {
       this.status = "win";
 
       return;
@@ -67,8 +104,8 @@ class Game {
   spawnRandomTile() {
     const emptyCells = [];
 
-    for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < 4; col++) {
+    for (let row = 0; row < GRID_SIZE; row++) {
+      for (let col = 0; col < GRID_SIZE; col++) {
         if (this.state[row][col] === 0) {
           emptyCells.push([row, col]);
         }
@@ -92,7 +129,7 @@ class Game {
 
     let hasChanged = false;
 
-    for (let row = 0; row < 4; row++) {
+    for (let row = 0; row < GRID_SIZE; row++) {
       const previousRow = [...this.state[row]];
       const mergedRow = this.mergeLine(this.state[row]);
 
@@ -117,7 +154,7 @@ class Game {
 
     let hasChanged = false;
 
-    for (let row = 0; row < 4; row++) {
+    for (let row = 0; row < GRID_SIZE; row++) {
       const previousRow = [...this.state[row]];
 
       const mergedRow = this.mergeLine(
@@ -145,7 +182,7 @@ class Game {
 
     let hasChanged = false;
 
-    for (let col = 0; col < 4; col++) {
+    for (let col = 0; col < GRID_SIZE; col++) {
       const previousColumn = [
         this.state[0][col],
         this.state[1][col],
@@ -158,7 +195,7 @@ class Game {
         hasChanged = true;
       }
 
-      for (let row = 0; row < 4; row++) {
+      for (let row = 0; row < GRID_SIZE; row++) {
         this.state[row][col] = mergedColumn[row];
       }
     }
@@ -177,7 +214,7 @@ class Game {
 
     let hasChanged = false;
 
-    for (let col = 0; col < 4; col++) {
+    for (let col = 0; col < GRID_SIZE; col++) {
       const previousColumn = [
         this.state[0][col],
         this.state[1][col],
@@ -192,7 +229,7 @@ class Game {
         hasChanged = true;
       }
 
-      for (let row = 0; row < 4; row++) {
+      for (let row = 0; row < GRID_SIZE; row++) {
         this.state[row][col] = mergedColumn[row];
       }
     }
@@ -225,8 +262,8 @@ class Game {
 
     const emptyCells = [];
 
-    for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < 4; col++) {
+    for (let row = 0; row < GRID_SIZE; row++) {
+      for (let col = 0; col < GRID_SIZE; col++) {
         if (this.state[row][col] === 0) {
           emptyCells.push([row, col]);
         }
@@ -237,9 +274,13 @@ class Game {
       return;
     }
 
-    const [first, second] = emptyCells
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 2);
+    // Fisher-Yates shuffle for unbiased randomization
+    for (let i = emptyCells.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [emptyCells[i], emptyCells[j]] = [emptyCells[j], emptyCells[i]];
+    }
+
+    const [first, second] = emptyCells.slice(0, 2);
 
     const value1 = Math.random() < 0.1 ? 4 : 2;
     const value2 = Math.random() < 0.1 ? 4 : 2;
@@ -254,5 +295,3 @@ class Game {
     this.status = "idle";
   }
 }
-
-module.exports = Game;

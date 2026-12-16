@@ -1,7 +1,8 @@
 "use strict";
 
-const Game = require("./game.class");
+import { Game } from "./game.class.js";
 import { initializeSwipe } from "./swipe.js";
+
 const game = new Game();
 
 const scoreElement = document.querySelector(".game-score");
@@ -10,6 +11,15 @@ const winMessage = document.querySelector(".message-win");
 const loseMessage = document.querySelector(".message-lose");
 const cells = document.querySelectorAll(".field-cell");
 const button = document.querySelector(".button");
+const gameField = document.querySelector(".game-field");
+
+// Direction mapping for keyboard and swipe
+const directionMap = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "up",
+  ArrowDown: "down",
+};
 
 function render() {
   const state = game.getState();
@@ -53,31 +63,11 @@ function handleMove(direction) {
     return;
   }
 
-  switch (direction) {
-    case "left":
-      game.moveLeft();
-      break;
-
-    case "right":
-      game.moveRight();
-      break;
-
-    case "up":
-      game.moveUp();
-      break;
-
-    case "down":
-      game.moveDown();
-      break;
-
-    default:
-      return;
-  }
-
+  game.move(direction);
   render();
 }
 
-button.addEventListener("click", () => {
+button.addEventListener("click", (event) => {
   if (game.getStatus() === "idle") {
     game.start();
 
@@ -89,6 +79,11 @@ button.addEventListener("click", () => {
     game.start();
   }
 
+  // Prevent Enter from triggering restart again
+  if (event.detail > 0) {
+    button.blur();
+  }
+
   render();
 });
 
@@ -97,33 +92,20 @@ document.addEventListener("keydown", (event) => {
     return;
   }
 
-  switch (event.key) {
-    case "ArrowLeft":
-      game.moveLeft();
-      break;
-    case "ArrowRight":
-      game.moveRight();
-      break;
-    case "ArrowUp":
-      game.moveUp();
-      break;
-    case "ArrowDown":
-      game.moveDown();
-      break;
-
-    default:
-      return;
+  const direction = directionMap[event.key];
+  if (!direction) {
+    return;
   }
 
-  render();
+  // Prevent page scroll with arrow keys
+  event.preventDefault();
+
+  handleMove(direction);
 });
 
-render();
-initializeSwipe(handleMove);
+// Initialize swipe on the game field only (not entire document)
+initializeSwipe(gameField, handleMove);
 
-alert(`
-Use as setas do teclado ou deslize o dedo na tela.
-Junte peças iguais para dobrar seus valores.
-Alcance 2048 para vencer.
-Boa sorte!
-`);
+render();
+
+// Replace alert with on-screen message (already handled by render)

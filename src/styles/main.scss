@@ -18,7 +18,7 @@ body {
   color: #776e65;
   box-sizing: border-box;
   text-align: center;
-  vertical-align: center;
+  vertical-align: middle;
   user-select: none;
   transition: all 0.15s ease-in-out;
 
@@ -80,6 +80,10 @@ body {
   background: #bbada0;
   border-spacing: 10px;
   border-radius: 5px;
+  width: 100%;
+  aspect-ratio: 1;
+  table-layout: fixed;
+  touch-action: none;
 }
 
 .game-header {
@@ -174,7 +178,7 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 350px;
+  width: min(92vw, 60dvh, 400px);
 }
 
 .message-win {
@@ -192,18 +196,8 @@ h1 {
   body {
     margin: 0;
     padding: 0;
-
     min-height: 100dvh;
-
-    overflow: hidden;
     overscroll-behavior: none;
-  }
-
-  .game-field {
-    width: min(90vw, 500px);
-    height: min(90vw, 500px);
-
-    touch-action: none;
   }
 
   .field-cell {
