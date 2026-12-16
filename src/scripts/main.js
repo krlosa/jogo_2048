@@ -107,5 +107,3 @@ document.addEventListener("keydown", (event) => {
 initializeSwipe(gameField, handleMove);
 
 render();
-
-// Replace alert with on-screen message (already handled by render)

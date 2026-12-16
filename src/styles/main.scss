@@ -12,8 +12,6 @@ body {
 
 .field-cell {
   background: #d6cdc4;
-  width: 75px;
-  height: 75px;
   border-radius: 5px;
   color: #776e65;
   box-sizing: border-box;
@@ -21,6 +19,7 @@ body {
   vertical-align: middle;
   user-select: none;
   transition: all 0.15s ease-in-out;
+  /* Cells scale with the table; minimum size ensured by container */
 
   &--2 {
     background: #eee4da;
@@ -178,7 +177,7 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(92vw, 60dvh, 400px);
+  width: min(92vw, max(280px, 60dvh), 400px);
 }
 
 .message-win {
